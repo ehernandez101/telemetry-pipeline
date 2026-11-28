@@ -1,4 +1,4 @@
-# dbt-duckdb-telemetry-quality
+# telemetry-pipeline
 
 ![dbt build](https://github.com/ehernandez101/telemetry-pipeline/actions/workflows/dbt.yml/badge.svg)
 
