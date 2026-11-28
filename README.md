@@ -16,8 +16,8 @@ In progress. Built so far: the synthetic event generator, an incremental staging
 - [x] Tests, including one that fails on the messy data and is then fixed (see "What broke")
 - [x] One query timed before and after tuning (see "Timing")
 - [x] GitHub Actions workflow that regenerates the data and runs `dbt build` (first run passed in 44 seconds)
-- [ ] Dashboard on the marts
-- [ ] Results section with numbers from a real run
+- [x] Dashboard on the marts
+- [x] Results section with numbers from a real run
 
 ## Run it yourself
 
@@ -49,6 +49,25 @@ Question: which 10 pool-hours had the worst 95th-percentile startup time (ignori
 `scripts/time_query.py` runs both, checks that they return the same 10 rows (they do), and reports a 363x speed-up from the unrounded medians.
 
 Caveats: 2 million synthetic rows, one Windows computer, warm file cache. The mart is fast because dbt did the work ahead of time during the build, so its answer is only as fresh as the last build.
+
+## Results
+
+All numbers come from the synthetic data. Each one was either checked against DuckDB or read off the dashboard built on the two marts, and the notes say which. None of this describes a real system.
+
+![Dashboard page 2: average startup time by server pool and hour of day](dashboard/screenshots/page2_pool_hour_heatmap.png)
+
+**One pool is slow at one time of day.** On the hourly mart, `us-east-pool-4` averages about 1,590 to 1,605 ms startup time from hour 18 to 21. Every other pool sits at roughly 880 to 890 ms in those hours (read from the heatmap cells). Its all-day, session-weighted average is 1,198.24 ms (checked in DuckDB). The plain average of its 24 hourly values is 1,003.30 ms. The two differ because 44.1% of that pool's sessions fall in those four hours.
+
+![Dashboard page 1: sessions, p95 startup time by region per day, and a data note](dashboard/screenshots/page1_regional_quality.png)
+
+**us-east is the slowest region on every day.** On the daily mart, us-east's p95 startup time is roughly 1,930 to 1,960 ms. The other four regions are roughly 1,650 to 1,700 ms, so the gap is about 250 ms (read off the chart, not computed). The chart's vertical axis starts near 1,650, not at zero, which makes the gap look bigger than it is. It is about 15% of the other regions' level.
+
+Caveats:
+
+- All of this data is synthetic. The patterns show what the dashboard is built to surface, not a discovery about a real system.
+- Stall counts are missing for Oct 13 and 14, so stalls per session is left blank for those days instead of being filled in with zeros (see "What broke").
+- The marts measure traffic and startup quality. They say nothing about server utilization or capacity.
+- The speed-up in "Timing" is work moved to build time, so a mart answer is only as fresh as the last build.
 
 ## What broke
 
